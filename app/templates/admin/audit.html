@@ -1,0 +1,7 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<div class="card tablewrap"><table><tr><th>Date</th><th>Admin</th><th>Action</th><th>Details</th></tr>
+{% for a in items %}<tr><td class="small">{{ a.created_at|dt }}</td><td>{{ names.get(a.admin_id, '?') }}</td><td>{{ a.action }}</td><td class="small">{{ a.details }}</td></tr>{% else %}<tr><td colspan="4" class="muted">Empty</td></tr>{% endfor %}</table></div>
+{% endblock %}
