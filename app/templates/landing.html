@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>{{ t('hero_title') }}</h1>
+  <p class="muted">{{ t('hero_sub') }}</p>
+  <div class="row" style="justify-content:center;margin-top:14px">
+    {% if user %}<a class="btn" href="/dashboard">{{ t('dashboard') }}</a>
+    {% else %}<a class="btn" href="/signup">{{ t('start_now') }}</a>
+    <a class="btn sec" href="/login">{{ t('login') }}</a>{% endif %}
+  </div>
+</section>
+
+<h2>{{ t('how_it_works') }}</h2>
+<div class="grid g2 steps">
+  {% for i in [1,2,3,4] %}
+  <div class="card step"><div class="n">{{ i }}</div><div><h3>{{ t('step%d_t' % i) }}</h3><div class="muted small">{{ t('step%d_d' % i) }}</div></div></div>
+  {% endfor %}
+</div>
+
+<h2>{{ t('rates_title') }}</h2>
+<div class="grid g3">
+  {% for tr in tiers %}
+  <div class="stat">
+    <div class="k">{{ tr.name }}</div>
+    <div class="v">{{ fmt(tr.rate_micro) }}</div>
+    <div class="muted small ltr">{{ tr.countries.replace(',', ', ') if tr.countries else t('tier_others') }}{% if tr.id == 3 and tr.countries %} + {{ t('tier_others') }}{% endif %}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>{{ t('recent_withdrawals') }}</h2>
+<div class="card">
+  {% if proofs %}
+  <div class="tablewrap"><table>
+    <tr><th>{{ t('name') }}</th><th>{{ t('amount') }}</th><th>{{ t('method') }}</th><th>{{ t('date') }}</th></tr>
+    {% for p in proofs %}<tr><td class="ltr">{{ p.name }}</td><td>{{ fmt(p.amount) }}</td><td>{{ p.method.replace('_', ' ') }}</td><td class="small">{{ p.at|d }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="muted">{{ t('no_withdrawals_yet') }}</p>{% endif %}
+</div>
+
+<h2>{{ t('faq') }}</h2>
+<details><summary>{{ t('faq1_q') }}</summary><p class="muted">{{ t('faq1_a', sec=s.min_watch_seconds) }}</p></details>
+<details><summary>{{ t('faq2_q') }}</summary><p class="muted">{{ t('faq2_a', min=fmt(s.min_withdraw_micro)) }}</p></details>
+<details><summary>{{ t('faq3_q') }}</summary><p class="muted">{{ t('faq3_a', pct=s.referral_percent) }}</p></details>
+<details><summary>{{ t('faq4_q') }}</summary><p class="muted">{{ t('faq4_a') }}</p></details>
+{% endblock %}
