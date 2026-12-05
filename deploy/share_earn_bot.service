@@ -1,0 +1,19 @@
+# /etc/systemd/system/share_earn_bot.service
+[Unit]
+Description=ShareEarn Telegram bot (aiogram)
+After=network.target share_earn.service
+
+[Service]
+Type=simple
+User=shareearn
+Group=shareearn
+WorkingDirectory=/opt/share_earn
+EnvironmentFile=/opt/share_earn/.env
+ExecStart=/opt/share_earn/venv/bin/python bot.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ReadWritePaths=/opt/share_earn/data
+
+[Install]
+WantedBy=multi-user.target
