@@ -1,0 +1,10 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Fraud log{% endblock %}
+{% block content %}
+<h1>Fraud log</h1>
+<div class="row" style="margin-bottom:12px"><a class="chip {{ 'ghost' if reason }}" href="/admin/fraud">all</a>{% for r, n in reasons %}<a class="chip {{ '' if reason == r else 'ghost' }}" href="?reason={{ r }}">{{ r }} ({{ n }})</a>{% endfor %}</div>
+<div class="card tablewrap"><table><tr><th>Date</th><th>Reason</th><th>Link</th><th>User</th><th>IP</th><th>Country</th><th>UA</th><th>Details</th></tr>
+{% for f in items %}<tr><td class="small">{{ f.created_at|dt }}</td><td><span class="badge err">{{ f.reason }}</span></td><td>{{ f.link_id or '' }}</td><td>{% if f.user_id %}<a href="/admin/users/{{ f.user_id }}">#{{ f.user_id }}</a>{% endif %}</td><td><a href="/admin/views?ip={{ f.ip }}">{{ f.ip }}</a></td><td>{{ f.country }}</td><td class="small" style="max-width:240px;word-break:break-all">{{ f.ua[:120] }}</td><td class="small">{{ f.details }}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">Empty</td></tr>{% endfor %}</table></div>
+<div class="row">{% if page > 1 %}<a class="btn sm sec" href="?reason={{ reason }}&page={{ page - 1 }}">← Prev</a>{% endif %}{% if items|length == 50 %}<a class="btn sm sec" href="?reason={{ reason }}&page={{ page + 1 }}">Next →</a>{% endif %}</div>
+{% endblock %}
