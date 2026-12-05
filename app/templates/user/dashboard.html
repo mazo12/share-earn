@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dashboard') }} · {{ s.site_name }}{% endblock %}
+{% block content %}
+<h1>{{ t('welcome') }}, {{ user.display_name }} 👋</h1>
+<div class="grid g2m g4" style="margin-bottom:14px">
+  <div class="stat"><div class="k">{{ t('balance') }}</div><div class="v">{{ fmt(user.balance_micro) }}</div></div>
+  <div class="stat"><div class="k">{{ t('today_earnings') }}</div><div class="v">{{ fmt(today_earn) }}</div></div>
+  <div class="stat"><div class="k">{{ t('total_earnings') }}</div><div class="v">{{ fmt(user.total_earned_micro + user.ref_earned_micro) }}</div></div>
+  <div class="stat"><div class="k">{{ t('total_views') }}</div><div class="v">{{ total_views }}</div></div>
+</div>
+<div class="card chart">
+  <h3>{{ t('views_14d') }}</h3>
+  {% set W = 14 * 24 %}
+  <svg viewBox="0 0 {{ W }} 130" role="img" aria-label="{{ t('views_14d') }}" style="direction:ltr">
+    <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#5b7cfa"/></linearGradient></defs>
+    {% for c in chart %}
+      {% set h = (c.count / chart_max * 95)|round(1) %}
+      <rect class="bar" x="{{ loop.index0 * 24 + 4 }}" y="{{ 105 - h }}" width="16" height="{{ h if h > 0 else 1 }}" rx="3"><title>{{ c.label }}: {{ c.count }}</title></rect>
+      {% if c.count %}<text x="{{ loop.index0 * 24 + 12 }}" y="{{ 101 - h }}" text-anchor="middle">{{ c.count }}</text>{% endif %}
+      <text x="{{ loop.index0 * 24 + 12 }}" y="122" text-anchor="middle">{{ c.label }}</text>
+    {% endfor %}
+  </svg>
+</div>
+<div class="row" style="margin-bottom:12px">
+  <a class="btn" href="/campaigns">🎬 {{ t('campaigns') }}</a>
+  <a class="btn sec" href="/withdraw">💸 {{ t('withdraw') }}</a>
+</div>
+<div class="card">
+  <h3>{{ t('recent_activity') }}</h3>
+  {% if recent %}<div class="tablewrap"><table>
+  {% for tx in recent %}<tr><td class="small">{{ tx.created_at|dt }}</td><td>{{ tx.kind }}</td><td class="ltr" style="color:{{ 'var(--ok)' if tx.amount_micro > 0 else 'var(--err)' }}">{{ fmt(tx.amount_micro) }}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted">{{ t('none_yet') }}</p>{% endif %}
+</div>
+{% endblock %}
