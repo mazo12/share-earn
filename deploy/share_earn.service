@@ -1,0 +1,22 @@
+# /etc/systemd/system/share_earn.service
+[Unit]
+Description=ShareEarn (FastAPI) share-to-earn platform
+After=network.target
+
+[Service]
+Type=simple
+User=shareearn
+Group=shareearn
+WorkingDirectory=/opt/share_earn
+EnvironmentFile=/opt/share_earn/.env
+# ONE worker: the rate limiter and the view-validation lock are in-process.
+ExecStart=/opt/share_earn/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/share_earn/data
+
+[Install]
+WantedBy=multi-user.target
