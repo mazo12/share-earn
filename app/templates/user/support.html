@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('support') }} · {{ s.site_name }}{% endblock %}
+{% block content %}
+<h1>{{ t('support') }}</h1>
+{% if s.support_telegram or s.support_email %}
+<div class="card">
+  {% if s.support_telegram %}<a class="btn" data-ext target="_blank" rel="noopener" href="{{ s.support_telegram }}">✈️ {{ t('contact_tg') }}</a>{% endif %}
+  {% if s.support_email %}<p class="small">{{ t('email') }}: <a class="ltr" href="mailto:{{ s.support_email }}">{{ s.support_email }}</a></p>{% endif %}
+</div>
+{% endif %}
+<div class="card">
+  <form method="post" action="/support">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field"><label>{{ t('subject') }}</label><input type="text" name="subject" maxlength="200" required></div>
+    <div class="field"><label>{{ t('message') }}</label><textarea name="message" required style="font-family:inherit"></textarea></div>
+    <button class="btn" type="submit">{{ t('submit') }}</button>
+  </form>
+</div>
+<div class="card">
+  <h3>{{ t('your_tickets') }}</h3>
+  {% for m in tickets %}
+    <div style="border-bottom:1px solid #23284a;padding:8px 0"><b>{{ m.subject }}</b> <span class="small muted">{{ m.created_at|dt }}</span>
+    <div class="small" style="white-space:pre-wrap">{{ m.message }}</div>
+    {% if m.reply %}<div class="flash small" style="margin-top:6px"><b>{{ t('reply') }}:</b> <span style="white-space:pre-wrap">{{ m.reply }}</span></div>{% endif %}</div>
+  {% else %}<p class="muted">{{ t('none_yet') }}</p>{% endfor %}
+</div>
+{% endblock %}
