@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('referrals') }} · {{ s.site_name }}{% endblock %}
+{% block content %}
+<h1>{{ t('referrals') }}</h1>
+<div class="card">
+  <p>{{ t('ref_explain', pct=s.referral_percent) }}</p>
+  <label>{{ t('ref_link') }}</label>
+  <div class="copyrow"><input type="text" id="reflink" value="{{ ref_link }}" readonly><button class="btn sm" data-copy="#reflink" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div>
+  {% if tg_link %}
+  <label style="margin-top:10px">{{ t('ref_tg_link') }}</label>
+  <div class="copyrow"><input type="text" id="reftg" value="{{ tg_link }}" readonly><button class="btn sm" data-copy="#reftg" data-done="{{ t('copied') }}">{{ t('copy') }}</button></div>
+  {% endif %}
+  <div class="share"><a data-ext class="s-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ quote(tg_link or ref_link, safe='') }}">Telegram</a>
+  <a data-ext class="s-wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ quote(ref_link, safe='') }}">WhatsApp</a></div>
+</div>
+<div class="grid g2m">
+  <div class="stat"><div class="k">{{ t('invitees') }}</div><div class="v">{{ invitees|length }}</div></div>
+  <div class="stat"><div class="k">{{ t('ref_earnings') }}</div><div class="v">{{ fmt(user.ref_earned_micro) }}</div></div>
+</div>
+<div class="card" style="margin-top:14px">
+  <h3>{{ t('invitees') }}</h3>
+  {% if invitees %}<div class="tablewrap"><table><tr><th>{{ t('name') }}</th><th>{{ t('joined') }}</th><th>{{ t('earnings') }}</th></tr>
+  {% for i in invitees %}<tr><td>{{ i.display_name }}</td><td class="small">{{ i.created_at|d }}</td><td>{{ fmt(from_each.get(i.id, 0)) }}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted">{{ t('none_yet') }}</p>{% endif %}
+</div>
+{% endblock %}
