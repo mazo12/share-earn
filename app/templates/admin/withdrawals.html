@@ -1,0 +1,18 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Withdrawals{% endblock %}
+{% block content %}
+<h1>Withdrawals</h1>
+<div class="row" style="margin-bottom:12px">{% for st in ['pending','approved','rejected','all'] %}<a class="chip {{ '' if status == st else 'ghost' }}" href="?status={{ st }}">{{ st }}</a>{% endfor %}</div>
+<div class="card tablewrap"><table>
+<tr><th>#</th><th>User</th><th>Amount</th><th>Method / address</th><th>Requested</th><th>Status</th><th>Action</th></tr>
+{% for w in items %}
+<tr><td>{{ w.id }}</td><td><a href="/admin/users/{{ w.user_id }}">#{{ w.user_id }} {{ w.user.display_name }}</a></td><td><b>{{ fmt(w.amount_micro) }}</b></td>
+<td class="small">{{ w.method }}<div style="word-break:break-all;font-family:monospace">{{ w.address }}</div></td><td class="small">{{ w.created_at|dt }}</td>
+<td><span class="badge {{ w.status }}">{{ w.status }}</span>{% if w.tx_hash %}<div class="small" style="word-break:break-all">{{ w.tx_hash }}</div>{% endif %}{% if w.admin_note %}<div class="small muted">{{ w.admin_note }}</div>{% endif %}</td>
+<td>{% if w.status == 'pending' %}
+  <form method="post" action="/admin/withdrawals/{{ w.id }}/approve" class="row"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="text" name="tx_hash" placeholder="tx hash" required style="max-width:180px"><button class="btn sm ok">Approve</button></form>
+  <form method="post" action="/admin/withdrawals/{{ w.id }}/reject" class="row" style="margin-top:4px" data-confirm="Reject and refund?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="text" name="note" placeholder="reason" style="max-width:180px"><button class="btn sm err">Reject</button></form>
+{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">Nothing here.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
