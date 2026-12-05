@@ -1,0 +1,17 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Campaigns{% endblock %}
+{% block content %}
+<div class="row"><h1>Campaigns</h1><span class="spacer"></span><a class="btn" href="/admin/campaigns/new">+ New campaign</a></div>
+<div class="card tablewrap"><table>
+<tr><th>#</th><th>Title</th><th>Video</th><th>Status</th><th>Views / max</th><th>Spent / budget</th><th>Expires</th><th></th></tr>
+{% for c in items %}
+<tr><td>{{ c.id }}</td><td><a href="/admin/campaigns/{{ c.id }}">{{ c.title }}</a></td><td class="small">{{ c.video_type }}</td>
+<td>{% if c.is_live(now) %}<span class="badge ok">live</span>{% elif c.active %}<span class="badge pending">ended</span>{% else %}<span class="badge err">off</span>{% endif %}</td>
+<td>{{ c.views_count }} / {{ c.max_views or '∞' }}</td><td>{{ fmt(c.spent_micro) }} / {{ fmt(c.budget_micro) if c.budget_micro else '∞' }}</td><td class="small">{{ c.expires_at|dt }}</td>
+<td class="row">
+  <form method="post" action="/admin/campaigns/{{ c.id }}/toggle"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm sec">{{ 'Deactivate' if c.active else 'Activate' }}</button></form>
+  <form method="post" action="/admin/campaigns/{{ c.id }}/delete" data-confirm="Delete campaign?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm err">Delete</button></form>
+</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No campaigns yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
