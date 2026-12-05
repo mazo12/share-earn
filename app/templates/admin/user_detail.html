@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}User #{{ u.id }}{% endblock %}
+{% block content %}
+<h1>User #{{ u.id }} · {{ u.display_name }} {% if u.is_banned %}<span class="badge err">banned</span>{% endif %}</h1>
+<div class="grid g4">
+  <div class="stat"><div class="k">Balance</div><div class="v">{{ fmt(u.balance_micro) }}</div></div>
+  <div class="stat"><div class="k">Earned (views)</div><div class="v">{{ fmt(u.total_earned_micro) }}</div></div>
+  <div class="stat"><div class="k">Referral earned</div><div class="v">{{ fmt(u.ref_earned_micro) }}</div></div>
+  <div class="stat"><div class="k">Invitees</div><div class="v">{{ invitees|length }}</div></div>
+</div>
+<div class="card small">Email: {{ u.email or '—' }} · Telegram: {{ u.tg_id or '—' }} {{ '@' ~ u.tg_username if u.tg_username else '' }} · Ref code: {{ u.ref_code }} · Referrer: {% if u.referrer_id %}<a href="/admin/users/{{ u.referrer_id }}">#{{ u.referrer_id }}</a>{% else %}—{% endif %} · Last IP: <a href="/admin/views?ip={{ u.last_ip }}">{{ u.last_ip or '—' }}</a> · Joined {{ u.created_at|dt }}{% if u.ban_reason %} · Ban reason: {{ u.ban_reason }}{% endif %}</div>
+<div class="grid g2">
+  <form class="card" method="post" action="/admin/users/{{ u.id }}/balance">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h3>Adjust balance</h3>
+    <div class="field"><label>Amount USD (+ to add, − to deduct)</label><input type="text" name="delta" required placeholder="-1.50"></div>
+    <div class="field"><label>Reason (logged)</label><input type="text" name="reason" required></div>
+    <button class="btn sm">Apply</button>
+  </form>
+  <div class="card">
+    <h3>Ban / unban</h3>
+    {% if u.is_banned %}
+    <form method="post" action="/admin/users/{{ u.id }}/unban"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm ok">Unban</button></form>
+    {% else %}
+    <form method="post" action="/admin/users/{{ u.id }}/ban" data-confirm="Ban this user?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="field"><input type="text" name="reason" placeholder="reason"></div><button class="btn sm err">Ban</button></form>
+    {% endif %}
+    <p class="small"><a href="/admin/views?user_id={{ u.id }}">View this user's views →</a></p>
+  </div>
+</div>
+<h2>Links</h2>
+<div class="card tablewrap"><table><tr><th>Code</th><th>Campaign</th><th>Views</th><th>Invalid</th><th>Earned</th></tr>
+{% for l in links %}<tr><td><a href="/admin/views?link={{ l.code }}">{{ l.code }}</a></td><td>{{ l.campaign.title }}</td><td>{{ l.views }}</td><td>{{ l.invalid_views }}</td><td>{{ fmt(l.earned_micro) }}</td></tr>{% else %}<tr><td colspan="5" class="muted">none</td></tr>{% endfor %}</table></div>
+<h2>Referrals</h2>
+<div class="card tablewrap"><table><tr><th>#</th><th>User</th><th>Joined</th><th>Earned</th></tr>
+{% for i in invitees %}<tr><td><a href="/admin/users/{{ i.id }}">{{ i.id }}</a></td><td>{{ i.display_name }}</td><td class="small">{{ i.created_at|d }}</td><td>{{ fmt(i.total_earned_micro) }}</td></tr>{% else %}<tr><td colspan="4" class="muted">none</td></tr>{% endfor %}</table></div>
+<h2>Withdrawals</h2>
+<div class="card tablewrap"><table><tr><th>#</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr>
+{% for w in withdrawals %}<tr><td>{{ w.id }}</td><td>{{ fmt(w.amount_micro) }}</td><td class="small">{{ w.method }} {{ w.address }}</td><td><span class="badge {{ w.status }}">{{ w.status }}</span> {{ w.tx_hash or '' }}</td><td class="small">{{ w.created_at|dt }}</td></tr>{% else %}<tr><td colspan="5" class="muted">none</td></tr>{% endfor %}</table></div>
+<h2>Ledger (last 100)</h2>
+<div class="card tablewrap"><table><tr><th>Date</th><th>Kind</th><th>Amount</th><th>Note</th></tr>
+{% for tx in txs %}<tr><td class="small">{{ tx.created_at|dt }}</td><td>{{ tx.kind }}</td><td>{{ fmt(tx.amount_micro) }}</td><td class="small">{{ tx.note }}{% if tx.admin_id %} (admin #{{ tx.admin_id }}){% endif %}</td></tr>{% else %}<tr><td colspan="4" class="muted">none</td></tr>{% endfor %}</table></div>
+<h2>Fraud log (last 50)</h2>
+<div class="card tablewrap"><table><tr><th>Date</th><th>Reason</th><th>IP</th><th>Details</th></tr>
+{% for f in frauds %}<tr><td class="small">{{ f.created_at|dt }}</td><td>{{ f.reason }}</td><td>{{ f.ip }}</td><td class="small">{{ f.details }}</td></tr>{% else %}<tr><td colspan="4" class="muted">none</td></tr>{% endfor %}</table></div>
+{% endblock %}
