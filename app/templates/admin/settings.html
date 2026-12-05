@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<form method="post" action="/admin/settings" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="card"><h3>General</h3><div class="grid g2">
+  <div class="field"><label>Site name</label><input type="text" name="site_name" value="{{ s.site_name }}"></div>
+  <div class="field"><label>Logo URL</label><input type="text" name="logo_url" value="{{ s.logo_url }}"></div>
+  <div class="field"><label>…or upload logo (png/jpg/webp/gif, max {{ config.MAX_IMAGE_KB }} KB, stored in DB)</label><input type="file" name="logo_file" accept="image/png,image/jpeg,image/webp,image/gif">
+    {% if s.logo_url %}<label class="check"><input type="checkbox" name="logo_remove"> Remove logo</label>{% endif %}</div>
+  <div class="field"><label>Support Telegram link</label><input type="text" name="support_telegram" value="{{ s.support_telegram }}" placeholder="https://t.me/yoursupport"></div>
+  <div class="field"><label>Support email</label><input type="text" name="support_email" value="{{ s.support_email }}"></div>
+  <div class="field"><label>Telegram bot username (no @)</label><input type="text" name="tg_bot_username" value="{{ s.tg_bot_username }}"></div>
+  <div class="field"><label>Mini App short name (from /newapp)</label><input type="text" name="tg_app_short_name" value="{{ s.tg_app_short_name }}"></div>
+</div>
+<div class="row"><label class="check"><input type="checkbox" name="maintenance" {{ 'checked' if s.maintenance }}> Maintenance mode</label>
+<label class="check"><input type="checkbox" name="registration_open" {{ 'checked' if s.registration_open }}> Registration open</label></div>
+</div>
+<div class="card"><h3>Languages</h3><div class="row">
+  <label class="check"><input type="checkbox" name="lang_ar" {{ 'checked' if 'ar' in s.language_list }}> العربية</label>
+  <label class="check"><input type="checkbox" name="lang_en" {{ 'checked' if 'en' in s.language_list }}> English</label>
+  <div class="field" style="margin:0"><select name="default_lang"><option value="ar" {{ 'selected' if s.default_lang == 'ar' }}>Default: Arabic</option><option value="en" {{ 'selected' if s.default_lang == 'en' }}>Default: English</option></select></div>
+</div></div>
+<div class="card"><h3>Announcement banner</h3><div class="grid g2">
+  <div class="field"><label>Arabic</label><input type="text" name="announcement_ar" value="{{ s.announcement_ar }}" dir="rtl"></div>
+  <div class="field"><label>English</label><input type="text" name="announcement_en" value="{{ s.announcement_en }}"></div>
+</div></div>
+<div class="card"><h3>Money</h3><div class="grid g2">
+  <div class="field"><label>Minimum withdrawal (USD)</label><input type="text" name="min_withdraw" value="{{ plain(s.min_withdraw_micro) }}"></div>
+  <div class="field"><label>Referral percent</label><input type="text" name="referral_percent" value="{{ s.referral_percent }}"></div>
+</div><div class="row">
+  <label class="check"><input type="checkbox" name="method_USDT_TRC20" {{ 'checked' if 'USDT_TRC20' in s.method_list }}> USDT TRC20</label>
+  <label class="check"><input type="checkbox" name="method_TON" {{ 'checked' if 'TON' in s.method_list }}> TON</label></div></div>
+<div class="card"><h3>Anti-fraud</h3><div class="grid g2">
+  <div class="field"><label>Minimum watch seconds</label><input type="number" min="1" name="min_watch_seconds" value="{{ s.min_watch_seconds }}"></div>
+  <div class="field"><label>Uniqueness window (hours)</label><input type="number" min="1" name="unique_window_hours" value="{{ s.unique_window_hours }}"></div>
+  <div class="field"><label>Daily cap per link (valid views)</label><input type="number" min="0" name="daily_cap_per_link" value="{{ s.daily_cap_per_link }}"></div>
+  <div class="field"><label>Daily cap per IP (valid views, all links)</label><input type="number" min="0" name="daily_cap_per_ip" value="{{ s.daily_cap_per_ip }}"></div>
+</div><div class="row">
+  <label class="check"><input type="checkbox" name="block_vpn" {{ 'checked' if s.block_vpn }}> Block datacenter / VPN / proxy (heuristic)</label>
+  <label class="check"><input type="checkbox" name="require_same_ip" {{ 'checked' if s.require_same_ip }}> Token must complete from same IP</label>
+  <label class="check"><input type="checkbox" name="block_owner_ip" {{ 'checked' if s.block_owner_ip }}> Block views from link owner's last IP</label>
+</div></div>
+<button class="btn" type="submit">Save settings</button>
+</form>
+{% endblock %}
