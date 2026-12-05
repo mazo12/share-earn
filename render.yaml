@@ -1,0 +1,54 @@
+# Render Blueprint - free web service (app + Telegram bot via webhook) + external Neon Postgres.
+# Dashboard: New -> Blueprint -> pick this repo. You'll be asked for every `sync: false` value.
+services:
+  - type: web
+    name: share-earn
+    runtime: python
+    plan: free
+    region: frankfurt            # pick the region closest to your Neon project (Neon: AWS eu-central-1)
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /healthz
+    envVars:
+      # ---- secrets (entered in the dashboard, never committed) ----
+      - key: DATABASE_URL            # Neon connection string: postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require
+        sync: false
+      - key: BOT_TOKEN               # from @BotFather
+        sync: false
+      - key: ADMIN_TELEGRAM_IDS      # your numeric Telegram id(s), comma separated (@userinfobot)
+        sync: false
+      - key: ADMIN_PASSWORD          # optional: leave empty to auto-generate (shown once in Logs)
+        sync: false
+      - key: SECRET_KEY              # session / token signing key
+        generateValue: true
+      - key: WEBHOOK_SECRET          # Telegram X-Telegram-Bot-Api-Secret-Token
+        generateValue: true
+      # ---- plain settings ----
+      # PUBLIC_URL defaults to Render's RENDER_EXTERNAL_URL (https://<name>.onrender.com).
+      # Set PUBLIC_URL yourself only when you add a custom domain.
+      - key: ENV
+        value: production
+      - key: BOT_MODE                # bot runs inside the web process (no worker needed)
+        value: webhook
+      - key: STORAGE_EPHEMERAL       # free disk is wiped on restart: no video uploads, images in DB
+        value: "1"
+      - key: TRUST_PROXY_HEADERS
+        value: "1"
+      - key: TRUST_CLOUDFLARE        # Render sits behind Cloudflare: CF-Connecting-IP / CF-IPCountry
+        value: "1"
+      - key: SESSION_HTTPS_ONLY
+        value: "1"
+      - key: SESSION_SAMESITE        # "none" so the Mini App works inside web.telegram.org iframes
+        value: none
+      - key: IP_LOOKUP
+        value: "1"
+      - key: RATE_LIMIT
+        value: "1"
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "2"
