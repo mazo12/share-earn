@@ -1,0 +1,16 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admins{% endblock %}
+{% block content %}
+<h1>Admins</h1>
+<div class="card tablewrap"><table><tr><th>#</th><th>Username</th><th>Role</th><th>Created</th><th></th></tr>
+{% for a in items %}<tr><td>{{ a.id }}</td><td>{{ a.username }}</td><td>{{ 'super' if a.is_super else 'admin' }}</td><td class="small">{{ a.created_at|d }}</td><td>{% if admin.is_super and a.id != admin.id %}<form method="post" action="/admin/admins/{{ a.id }}/delete" data-confirm="Delete admin?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm err">Delete</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% if admin.is_super %}
+<form class="card" method="post" action="/admin/admins" style="max-width:420px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><h3>Add admin</h3>
+  <div class="field"><label>Username</label><input type="text" name="username" required></div>
+  <div class="field"><label>Password (min 10)</label><input type="password" name="password" minlength="10" required></div>
+  <label class="check"><input type="checkbox" name="is_super"> Super admin (can manage admins)</label>
+  <button class="btn" style="margin-top:10px">Add</button>
+</form>
+{% endif %}
+{% endblock %}
