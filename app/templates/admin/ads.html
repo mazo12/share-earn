@@ -1,0 +1,14 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Ad codes{% endblock %}
+{% block content %}
+<h1>Ad codes</h1>
+<p class="muted small">Paste raw HTML/JS from your ad network (Adsterra, Monetag, PropellerAds, A-ADS…). Shown on the public watch page. <b>head</b>: inside &lt;head&gt;. <b>before_video / after_video</b>: around the player. <b>popunder</b>: injected after load. <b>tma</b>: only inside the Telegram Mini App (e.g. Monetag Telegram SDK).</p>
+<form method="post" action="/admin/ads">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for a in slots %}
+  <div class="card"><div class="row"><h3>{{ a.key }}</h3><span class="spacer"></span><label class="check"><input type="checkbox" name="enabled_{{ a.key }}" {{ 'checked' if a.enabled }}> enabled</label></div>
+  <textarea name="html_{{ a.key }}" placeholder="&lt;script ...&gt;&lt;/script&gt;">{{ a.html }}</textarea></div>
+  {% endfor %}
+  <button class="btn" type="submit">Save ad codes</button>
+</form>
+{% endblock %}
