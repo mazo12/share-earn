@@ -1,0 +1,17 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Country tiers{% endblock %}
+{% block content %}
+<h1>Country tiers</h1>
+<div class="flash err small">⚠️ Rates are what you PAY users per 1000 valid views. Keep them well below the CPM your ad network really pays you (often $0.3–$3 for these traffic types), e.g. $3 / $1.5 / $0.5, or the platform loses money.</div>
+<form method="post" action="/admin/tiers" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for tr in tiers %}
+  <div class="grid g3" style="align-items:end;border-bottom:1px solid #23284a;padding-bottom:10px;margin-bottom:10px">
+    <div class="field"><label>Name</label><input type="text" name="name_{{ tr.id }}" value="{{ tr.name }}"></div>
+    <div class="field"><label>Rate per 1000 views (USD)</label><input type="text" name="rate_{{ tr.id }}" value="{{ plain(tr.rate_micro, 4) }}"></div>
+    <div class="field" style="grid-column:1/-1"><label>Countries (ISO-2, comma separated){% if tr.id == 3 %} — plus every country not listed in tier 1/2{% endif %}</label><textarea name="countries_{{ tr.id }}" style="min-height:60px">{{ tr.countries }}</textarea></div>
+  </div>
+  {% endfor %}
+  <button class="btn" type="submit">Save tiers</button>
+</form>
+{% endblock %}
