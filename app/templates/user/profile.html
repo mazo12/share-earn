@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t('profile') }} · {{ s.site_name }}{% endblock %}
+{% block content %}
+<h1>{{ t('profile') }}</h1>
+<div class="card small muted">
+  {% if user.email %}<div>{{ t('email') }}: <span class="ltr">{{ user.email }}</span></div>{% endif %}
+  {% if user.tg_id %}<div>Telegram: <span class="ltr">{{ '@' ~ user.tg_username if user.tg_username else user.tg_id }}</span></div>{% endif %}
+  <div>{{ t('member_since') }}: {{ user.created_at|d }}</div>
+</div>
+<div class="card">
+  <form method="post" action="/profile">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field"><label>{{ t('name') }}</label><input type="text" name="name" value="{{ user.name }}" maxlength="120"></div>
+    <div class="field"><label>{{ t('language') }}</label><select name="lang"><option value="ar" {{ 'selected' if user.lang == 'ar' }}>العربية</option><option value="en" {{ 'selected' if user.lang == 'en' }}>English</option></select></div>
+    <div class="field"><label>{{ t('default_payout') }}</label>
+      <div class="row"><select name="payout_method" style="max-width:150px"><option value="USDT_TRC20" {{ 'selected' if user.payout_method == 'USDT_TRC20' }}>USDT TRC20</option><option value="TON" {{ 'selected' if user.payout_method == 'TON' }}>TON</option></select>
+      <input type="text" name="payout_address" value="{{ user.payout_address or '' }}" class="ltr" style="flex:1"></div></div>
+    <button class="btn" type="submit">{{ t('save') }}</button>
+  </form>
+</div>
+<div class="card">
+  <h3>{{ t('change_password') }}</h3>
+  <form method="post" action="/profile/password">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if not user.email %}<div class="field"><label>{{ t('email') }}</label><input type="email" name="email" class="ltr"></div>{% endif %}
+    {% if user.password_hash %}<div class="field"><label>{{ t('current_password') }}</label><input type="password" name="current_password" required></div>{% endif %}
+    <div class="field"><label>{{ t('new_password') }}</label><input type="password" name="new_password" minlength="8" required></div>
+    <button class="btn sec" type="submit">{{ t('save') }}</button>
+  </form>
+</div>
+<a class="btn sec block" href="/support">💬 {{ t('support') }}</a>
+{% endblock %}
