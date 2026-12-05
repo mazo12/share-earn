@@ -1,0 +1,13 @@
+{% macro share_box(url, title, idx, t) %}
+<div class="copyrow">
+  <input type="text" id="lnk{{ idx }}" value="{{ url }}" readonly>
+  <button class="btn sm" data-copy="#lnk{{ idx }}" data-done="{{ t('copied') }}">{{ t('copy') }}</button>
+</div>
+{% set txt = t('share_text') ~ ' ' ~ title %}
+<div class="share">
+  <a data-ext class="s-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ quote(url, safe='') }}&text={{ quote(txt, safe='') }}">Telegram</a>
+  <a data-ext class="s-wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ quote(txt ~ ' ' ~ url, safe='') }}">WhatsApp</a>
+  <a data-ext class="s-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ quote(url, safe='') }}">Facebook</a>
+  <a data-ext class="s-x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url={{ quote(url, safe='') }}&text={{ quote(txt, safe='') }}">X</a>
+</div>
+{% endmacro %}
