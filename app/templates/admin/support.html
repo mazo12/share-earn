@@ -1,0 +1,10 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Support{% endblock %}
+{% block content %}
+<h1>Support messages</h1>
+{% for m in items %}
+<div class="card"><div class="row"><b>{{ m.subject }}</b><span class="badge {{ 'pending' if m.status == 'open' else 'ok' }}">{{ m.status }}</span><span class="spacer"></span><a class="small" href="/admin/users/{{ m.user_id }}">#{{ m.user_id }} {{ m.user.display_name }}</a><span class="small muted">{{ m.created_at|dt }}</span></div>
+<p style="white-space:pre-wrap">{{ m.message }}</p>
+<form method="post" action="/admin/support/{{ m.id }}/reply"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><textarea name="reply" style="font-family:inherit;min-height:60px" placeholder="Reply…">{{ m.reply or '' }}</textarea><button class="btn sm" style="margin-top:6px">Send reply</button></form></div>
+{% else %}<div class="card muted">No messages.</div>{% endfor %}
+{% endblock %}
