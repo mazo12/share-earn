@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login') }} · {{ s.site_name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:24px auto">
+  <h1>{{ t('login') }}</h1>
+  {% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field"><label>{{ t('email') }}</label><input type="email" name="email" required autocomplete="email" class="ltr"></div>
+    <div class="field"><label>{{ t('password') }}</label><input type="password" name="password" required autocomplete="current-password"></div>
+    <button class="btn block" type="submit">{{ t('login') }}</button>
+  </form>
+  <p class="muted small" style="margin-top:12px">{{ t('no_account') }} <a href="/signup">{{ t('signup') }}</a></p>
+  {% if s.tg_bot_username %}<p class="small"><a href="https://t.me/{{ s.tg_bot_username }}{% if s.tg_app_short_name %}/{{ s.tg_app_short_name }}{% endif %}">✈️ {{ t('login_telegram') }}</a></p>{% endif %}
+</div>
+{% endblock %}
