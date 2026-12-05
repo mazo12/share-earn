@@ -1,0 +1,22 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="grid g4">
+  <div class="stat"><div class="k">Users</div><div class="v">{{ st.users }}</div><div class="small muted">+{{ st.users_today }} today</div></div>
+  <div class="stat"><div class="k">Valid views today</div><div class="v">{{ st.views_today }}</div><div class="small muted">{{ st.views_total }} total</div></div>
+  <div class="stat"><div class="k">Rejected views today</div><div class="v">{{ st.invalid_today }}</div><div class="small muted"><a href="/admin/fraud">fraud log</a></div></div>
+  <div class="stat"><div class="k">Credited today</div><div class="v">{{ fmt(st.earned_today) }}</div></div>
+  <div class="stat"><div class="k">Pending payouts</div><div class="v">{{ fmt(st.pending_sum) }}</div><div class="small muted">{{ st.pending_count }} requests · <a href="/admin/withdrawals">queue</a></div></div>
+  <div class="stat"><div class="k">Paid out (all time)</div><div class="v">{{ fmt(st.paid_sum) }}</div></div>
+  <div class="stat"><div class="k">Est. payout liability</div><div class="v">{{ fmt(st.liability) }}</div><div class="small muted">user balances + pending</div></div>
+  <div class="stat"><div class="k">Active campaigns</div><div class="v">{{ st.campaigns_active }}</div><div class="small muted">{{ st.open_tickets }} open tickets</div></div>
+  <div class="stat"><div class="k">Ad revenue entered</div><div class="v">{{ fmt(st.revenue_total) }}</div><div class="small muted"><a href="/admin/revenue">add revenue</a></div></div>
+  <div class="stat"><div class="k">Total credited to users</div><div class="v">{{ fmt(st.credited_total) }}</div></div>
+  <div class="stat"><div class="k">Est. platform profit</div><div class="v" style="color:{{ 'var(--ok)' if st.profit >= 0 else 'var(--err)' }}">{{ fmt(st.profit) }}</div><div class="small muted">ad revenue − credited</div></div>
+</div>
+<h2>Top links</h2>
+<div class="card tablewrap"><table><tr><th>Code</th><th>User</th><th>Campaign</th><th>Views</th><th>Invalid</th><th>Earned</th></tr>
+{% for l in top_links %}<tr><td><a href="/admin/views?link={{ l.code }}">{{ l.code }}</a></td><td><a href="/admin/users/{{ l.user_id }}">#{{ l.user_id }}</a></td><td>{{ l.campaign.title }}</td><td>{{ l.views }}</td><td>{{ l.invalid_views }}</td><td>{{ fmt(l.earned_micro) }}</td></tr>{% else %}<tr><td colspan="6" class="muted">No links yet</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
