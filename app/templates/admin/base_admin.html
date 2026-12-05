@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>{% block title %}Admin{% endblock %} · {{ s.site_name }}</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="admin">
+<div class="admin-wrap">
+  <aside class="side">
+    <div class="brand" style="padding:6px 10px 12px">⚙️ {{ s.site_name }}</div>
+    {% set p = request.url.path %}
+    {% for href, label in [('/admin','Dashboard'),('/admin/campaigns','Campaigns'),('/admin/withdrawals','Withdrawals'),('/admin/users','Users'),('/admin/views','Views'),('/admin/fraud','Fraud log'),('/admin/tiers','Country tiers'),('/admin/ads','Ad codes'),('/admin/revenue','Ad revenue'),('/admin/settings','Settings'),('/admin/support','Support'),('/admin/admins','Admins'),('/admin/audit','Audit log'),('/admin/password','Password')] %}
+      <a href="{{ href }}" class="{{ 'on' if p == href or (href != '/admin' and p.startswith(href)) }}">{{ label }}</a>
+    {% endfor %}
+    <a href="/" target="_blank">↗ View site</a>
+    <form method="post" action="/admin/logout" style="margin-top:8px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="chip ghost" type="submit">Log out ({{ admin.username }})</button></form>
+  </aside>
+  <main class="admin-main">
+    {% for kind, msg in flashes %}<div class="flash {{ kind }}">{{ msg }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
