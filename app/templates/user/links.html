@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import share_box %}
+{% block title %}{{ t('my_links') }} · {{ s.site_name }}{% endblock %}
+{% block content %}
+<h1>{{ t('my_links') }}</h1>
+{% if not links %}<div class="card muted">{{ t('none_yet') }} <a href="/campaigns">{{ t('campaigns') }}</a></div>{% endif %}
+{% for lk in links %}
+<div class="card">
+  <div class="row"><h3>{{ lk.campaign.title }}</h3><span class="spacer"></span>
+    {% if lk.campaign.is_live(now) %}<span class="badge ok">{{ t('active') }}</span>{% else %}<span class="badge err">{{ t('inactive') }}</span>{% endif %}</div>
+  <div class="grid g2m g4" style="margin:10px 0">
+    <div class="stat"><div class="k">{{ t('today') }}</div><div class="v">{{ today.get(lk.id, 0) }}</div></div>
+    <div class="stat"><div class="k">{{ t('views') }}</div><div class="v">{{ lk.views }}</div></div>
+    <div class="stat"><div class="k">{{ t('earnings') }}</div><div class="v">{{ fmt(lk.earned_micro) }}</div></div>
+    <div class="stat"><div class="k">{{ t('invalid') }}</div><div class="v">{{ lk.invalid_views }}</div></div>
+  </div>
+  {{ share_box(share_url(lk.code), lk.campaign.title, lk.id, t) }}
+</div>
+{% endfor %}
+{% endblock %}
