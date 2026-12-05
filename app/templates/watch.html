@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ camp.title if camp else t('link_unavailable') }} · {{ s.site_name }}{% endblock %}
+{% block head %}
+{% if camp %}
+<meta property="og:title" content="{{ camp.title }}">
+{% if camp.thumbnail_url %}<meta property="og:image" content="{{ camp.thumbnail_url if camp.thumbnail_url.startswith('http') else base_url ~ camp.thumbnail_url }}">{% endif %}
+<meta property="og:type" content="video.other">
+{% endif %}
+{% if ads and ads.head %}{{ ads.head|safe }}{% endif %}
+{% endblock %}
+{% block content %}
+{% if not camp or not live %}
+  <div class="card" style="text-align:center;margin-top:30px"><h1>{{ t('link_unavailable') }}</h1>
+  <a class="btn" href="/signup">{{ t('join_too') }}</a></div>
+{% else %}
+<div id="watch" data-token="{{ token or '' }}" data-seconds="{{ min_seconds }}"
+     data-wait="{{ t('watch_wait', s='{s}') }}" data-done="{{ t('watch_done') }}" data-paused="{{ t('watch_paused') }}">
+  <h1>{{ camp.title }}</h1>
+  {% if ads.before_video %}<div class="ad">{{ ads.before_video|safe }}</div>{% endif %}
+  <div class="video">
+    {% if camp.video_type == 'youtube' and yt_id %}
+      <iframe src="https://www.youtube-nocookie.com/embed/{{ yt_id }}?autoplay=1&mute=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="video"></iframe>
+    {% elif camp.video_type in ['upload', 'mp4'] %}
+      <video src="{{ camp.video_url }}" {% if camp.thumbnail_url %}poster="{{ camp.thumbnail_url }}"{% endif %} controls autoplay muted playsinline preload="metadata"></video>
+    {% elif camp.video_type == 'embed' %}
+      {% if camp.video_url.strip().startswith('<') %}{{ camp.video_url|safe }}{% else %}<iframe src="{{ camp.video_url }}" allow="autoplay; encrypted-media" allowfullscreen title="video"></iframe>{% endif %}
+    {% endif %}
+  </div>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="plabel" class="muted small">{{ t('watch_wait', s=min_seconds) }}</div>
+  {% if camp.description %}<p class="muted">{{ camp.description }}</p>{% endif %}
+  {% if ads.after_video %}<div class="ad">{{ ads.after_video|safe }}</div>{% endif %}
+  <div id="ad-host"></div>
+  <div id="after-cta" class="card hidden" style="text-align:center">
+    <p>{{ t('join_too') }}</p><a class="btn" href="/signup">{{ t('start_now') }}</a>
+  </div>
+</div>
+{% if ads.popunder %}<template id="tpl-popunder">{{ ads.popunder|safe }}</template>{% endif %}
+{% if ads.tma %}<template id="tpl-tma">{{ ads.tma|safe }}</template>{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/watch.js"></script>{% endblock %}
