@@ -1,0 +1,17 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Ad revenue{% endblock %}
+{% block content %}
+<h1>Ad revenue</h1>
+<p class="muted small">Enter what your ad networks actually paid (from their dashboards) so the dashboard can show platform profit = ad revenue − earnings credited to users.</p>
+<form class="card grid g4" method="post" action="/admin/revenue" style="align-items:end">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label>Day</label><input type="date" name="day" required value="{{ now.strftime('%Y-%m-%d') }}"></div>
+  <div class="field"><label>Amount USD</label><input type="text" name="amount" required></div>
+  <div class="field"><label>Network</label><input type="text" name="network"></div>
+  <div class="field"><label>Note</label><input type="text" name="note"></div>
+  <button class="btn" type="submit">Add</button>
+</form>
+<div class="card tablewrap"><table><tr><th>Day</th><th>Amount</th><th>Network</th><th>Note</th><th></th></tr>
+{% for r in items %}<tr><td>{{ r.day }}</td><td>{{ fmt(r.amount_micro) }}</td><td>{{ r.network }}</td><td class="small">{{ r.note }}</td><td><form method="post" action="/admin/revenue/{{ r.id }}/delete" data-confirm="Delete entry?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm err">×</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No entries</td></tr>{% endfor %}</table></div>
+{% endblock %}
