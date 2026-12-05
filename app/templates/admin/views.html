@@ -1,0 +1,19 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Views{% endblock %}
+{% block content %}
+<h1>Views</h1>
+<form class="row" method="get" style="margin-bottom:12px"><input type="text" name="link" placeholder="link code" value="{{ link }}" style="max-width:160px"><input type="text" name="ip" placeholder="IP" value="{{ ip }}" style="max-width:160px"><input type="text" name="user_id" placeholder="user id" value="{{ user_id }}" style="max-width:110px"><button class="btn sm">Filter</button></form>
+{% if ip %}
+<form class="card row" method="post" action="/admin/views/invalidate-ip" data-confirm="Invalidate all valid views from this IP and deduct earnings?">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="ip" value="{{ ip }}">
+  <span>Bulk-deduct all valid views from <b>{{ ip }}</b> in the last</span><input type="number" name="hours" value="24" style="max-width:90px"><span>hours</span>
+  <input type="text" name="reason" placeholder="reason" style="max-width:200px"><button class="btn sm err">Deduct</button>
+</form>
+{% endif %}
+<div class="card tablewrap"><table><tr><th>#</th><th>Date</th><th>Link</th><th>Owner</th><th>IP</th><th>Country/tier</th><th>Watch s</th><th>Earned</th><th>Ref</th><th>Status</th><th></th></tr>
+{% for v in items %}<tr><td>{{ v.id }}</td><td class="small">{{ v.created_at|dt }}</td><td><a href="?link={{ v.link.code }}">{{ v.link.code }}</a></td><td><a href="/admin/users/{{ v.user_id }}">#{{ v.user_id }}</a></td><td><a href="?ip={{ v.ip }}">{{ v.ip }}</a></td><td>{{ v.country or '?' }} / T{{ v.tier }}</td><td>{{ v.watch_seconds }}</td><td>{{ fmt(v.earned_micro) }}</td><td>{{ fmt(v.ref_earned_micro) if v.ref_earned_micro else '' }}</td>
+<td>{% if v.valid %}<span class="badge ok">valid</span>{% else %}<span class="badge err">deducted</span>{% endif %}</td>
+<td>{% if v.valid %}<form method="post" action="/admin/views/{{ v.id }}/invalidate" data-confirm="Deduct this view?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm err">Deduct</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="11" class="muted">No views</td></tr>{% endfor %}</table></div>
+<div class="row">{% if page > 1 %}<a class="btn sm sec" href="?link={{ link }}&ip={{ ip }}&user_id={{ user_id }}&page={{ page - 1 }}">← Prev</a>{% endif %}{% if items|length == 50 %}<a class="btn sm sec" href="?link={{ link }}&ip={{ ip }}&user_id={{ user_id }}&page={{ page + 1 }}">Next →</a>{% endif %}</div>
+{% endblock %}
