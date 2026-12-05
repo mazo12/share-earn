@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ t('signup') }} · {{ s.site_name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:24px auto">
+  <h1>{{ t('signup') }}</h1>
+  {% if ref %}<div class="flash">{{ t('invited_by') }}</div>{% endif %}
+  {% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+  {% if not s.registration_open %}<div class="flash err">{{ t('registration_closed') }}</div>{% endif %}
+  <form method="post" action="/signup">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field"><label>{{ t('name') }}</label><input type="text" name="name" maxlength="120" value="{{ form_name or '' }}"></div>
+    <div class="field"><label>{{ t('email') }}</label><input type="email" name="email" required class="ltr" value="{{ form_email or '' }}" autocomplete="email"></div>
+    <div class="field"><label>{{ t('password') }} <span class="muted">({{ t('password_min') }})</span></label><input type="password" name="password" minlength="8" required autocomplete="new-password"></div>
+    <button class="btn block" type="submit">{{ t('signup') }}</button>
+  </form>
+  <p class="muted small" style="margin-top:12px">{{ t('have_account') }} <a href="/login">{{ t('login') }}</a></p>
+  {% if s.tg_bot_username %}<p class="small"><a href="https://t.me/{{ s.tg_bot_username }}{% if s.tg_app_short_name %}/{{ s.tg_app_short_name }}{% endif %}{% if ref %}?startapp=ref_{{ ref }}{% endif %}">✈️ {{ t('login_telegram') }}</a></p>{% endif %}
+</div>
+{% endblock %}
