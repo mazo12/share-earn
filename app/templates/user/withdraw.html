@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('withdraw') }} · {{ s.site_name }}{% endblock %}
+{% block content %}
+<h1>{{ t('withdraw') }}</h1>
+<div class="grid g2m" style="margin-bottom:14px">
+  <div class="stat"><div class="k">{{ t('balance') }}</div><div class="v">{{ fmt(user.balance_micro) }}</div></div>
+  <div class="stat"><div class="k">{{ t('min_withdraw') }}</div><div class="v">{{ fmt(s.min_withdraw_micro) }}</div></div>
+</div>
+<div class="card">
+  <form method="post" action="/withdraw">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field"><label>{{ t('amount') }} (USD)</label><input type="number" name="amount" step="0.01" min="{{ plain(s.min_withdraw_micro) }}" value="{{ plain(user.balance_micro) }}" required class="ltr"></div>
+    <div class="field"><label>{{ t('method') }}</label>
+      <select name="method">{% for m in s.method_list %}<option value="{{ m }}" {{ 'selected' if user.payout_method == m }}>{{ 'USDT (TRC20)' if m == 'USDT_TRC20' else 'TON' }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ t('address') }}</label><input type="text" name="address" required class="ltr" value="{{ user.payout_address or '' }}" autocomplete="off"></div>
+    <button class="btn block" type="submit">{{ t('request_withdraw') }}</button>
+  </form>
+</div>
+<div class="card">
+  <h3>{{ t('withdraw_history') }}</h3>
+  {% if history %}<div class="tablewrap"><table><tr><th>{{ t('date') }}</th><th>{{ t('amount') }}</th><th>{{ t('method') }}</th><th>{{ t('status') }}</th></tr>
+  {% for w in history %}<tr><td class="small">{{ w.created_at|dt }}</td><td>{{ fmt(w.amount_micro) }}</td><td class="small">{{ w.method.replace('_',' ') }}<div class="muted ltr" style="word-break:break-all">{{ w.address }}</div></td>
+  <td><span class="badge {{ w.status }}">{{ t('st_' ~ w.status) }}</span>{% if w.tx_hash %}<div class="small ltr" style="word-break:break-all">{{ t('tx_hash') }}: {{ w.tx_hash }}</div>{% endif %}{% if w.admin_note %}<div class="small muted">{{ w.admin_note }}</div>{% endif %}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted">{{ t('none_yet') }}</p>{% endif %}
+</div>
+{% endblock %}
