@@ -1,0 +1,12 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users <span class="muted small">({{ total }})</span></h1>
+<form class="row" method="get" action="/admin/users" style="margin-bottom:12px"><input type="text" name="q" value="{{ q }}" placeholder="email, name, @username, id, tg id, ref code, IP" style="max-width:420px"><button class="btn sm">Search</button></form>
+<div class="card tablewrap"><table>
+<tr><th>#</th><th>User</th><th>Telegram</th><th>Balance</th><th>Earned</th><th>Ref earned</th><th>Referrer</th><th>Joined</th><th>Status</th></tr>
+{% for u in items %}<tr><td><a href="/admin/users/{{ u.id }}">{{ u.id }}</a></td><td><a href="/admin/users/{{ u.id }}">{{ u.display_name }}</a><div class="small muted">{{ u.email or '' }}</div></td><td class="small">{{ u.tg_id or '' }}</td><td>{{ fmt(u.balance_micro) }}</td><td>{{ fmt(u.total_earned_micro) }}</td><td>{{ fmt(u.ref_earned_micro) }}</td><td>{% if u.referrer_id %}<a href="/admin/users/{{ u.referrer_id }}">#{{ u.referrer_id }}</a>{% endif %}</td><td class="small">{{ u.created_at|d }}</td><td>{% if u.is_banned %}<span class="badge err">banned</span>{% else %}<span class="badge ok">ok</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="9" class="muted">No users</td></tr>{% endfor %}
+</table></div>
+<div class="row">{% if page > 1 %}<a class="btn sm sec" href="?q={{ quote(q) }}&page={{ page - 1 }}">← Prev</a>{% endif %}<span class="small muted">Page {{ page }} / {{ pages }}</span>{% if page < pages %}<a class="btn sm sec" href="?q={{ quote(q) }}&page={{ page + 1 }}">Next →</a>{% endif %}</div>
+{% endblock %}
