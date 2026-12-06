@@ -24,7 +24,10 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    await telegram_bot.startup()   # webhook mode only (free hosting); no-op otherwise
+    try:
+        await telegram_bot.startup()   # webhook mode only (free hosting); no-op otherwise
+    except Exception:
+        logging.getLogger(__name__).exception("telegram bot startup failed; web app continues without bot")
     try:
         yield
     finally:
