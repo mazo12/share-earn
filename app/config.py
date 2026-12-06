@@ -80,7 +80,9 @@ class Config:
         if not self.SECRET_KEY:
             # Dev fallback only; README tells you to set a real one.
             self.SECRET_KEY = "dev-insecure-secret-change-me"
-        self.BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+        _raw_tok = os.getenv("BOT_TOKEN", "").strip()
+        _m = re.search(r"\d{5,}:[A-Za-z0-9_-]{20,}", _raw_tok)
+        self.BOT_TOKEN = _m.group(0) if _m else _raw_tok
 
         # Public HTTPS URL of the site. PUBLIC_URL > BASE_URL > RENDER_EXTERNAL_URL > localhost
         self.PUBLIC_URL = (os.getenv("PUBLIC_URL", "") or os.getenv("RENDER_EXTERNAL_URL", "")).strip().rstrip("/")
